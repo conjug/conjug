@@ -20,6 +20,12 @@ sessions are not compatibility targets.
 - Cumulative XP is preserved. Period ranks are recalculated, and v2 skill
   mastery starts unassessed.
 
+The v2 account stores normalized email and pseudonym values together with
+canonical lookup keys. Legacy-only profile fields and the old password hash
+remain in a private one-to-one mapping. The password hash becomes nullable so
+it can be removed immediately after an Argon2id upgrade. Verification and reset
+tokens are never copied.
+
 ## Migration rules
 
 The migrator must support analysis-only and write modes, be idempotent, and

@@ -152,6 +152,7 @@ source = { editable = "." }
 dependencies = [
     { name = "alembic" },
     { name = "apiflask" },
+    { name = "email-validator" },
     { name = "gunicorn" },
     { name = "psycopg", extra = ["binary"] },
     { name = "pydantic" },
@@ -172,6 +173,7 @@ dev = [
 requires-dist = [
     { name = "alembic", specifier = ">=1.20.1,<2" },
     { name = "apiflask", specifier = ">=3.1.3,<4" },
+    { name = "email-validator", specifier = ">=2.4,<3" },
     { name = "gunicorn", specifier = ">=27.0.1,<28" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.9,<4" },
     { name = "pydantic", specifier = ">=2.14.4,<3" },
