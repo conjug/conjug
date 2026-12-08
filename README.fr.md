@@ -1,0 +1,45 @@
+# Conjug
+
+Application web pour consulter et pratiquer la conjugaison espagnole
+et italienne. La version 2, nommée **Ch'aku**, est en cours de réécriture sur la
+branche `conjug-chaku`.
+
+[English](README.md) | Français
+
+## État du projet
+
+La version Ccara actuellement déployée reste dans le dépôt comme référence de
+compatibilité pendant la construction de Ch'aku. La v2 remplace progressivement
+son architecture sans rompre l'accès aux comptes et XP historiques.
+
+La cible technique comprend Flask, React, Vite, PostgreSQL, Valkey et un
+stockage objet compatible S3, déployés par Docker Compose et Coolify.
+
+## Version actuelle
+
+Pour lancer l'application legacy localement :
+
+```bash
+cp .env.exemple .env
+docker compose up --build
+```
+
+Le client est disponible sur <http://localhost:5173> et l'API sur
+<http://localhost:5000>.
+
+## Contribution et sécurité
+
+- [Guide de contribution](CONTRIBUTING.md)
+- [Politique de sécurité](SECURITY.md)
+- [Cadrage produit Ch'aku](docs/product-brief.md)
+- [Architecture Ch'aku](docs/architecture/overview.md)
+- [Compatibilité legacy](docs/legacy-compatibility.md)
+
+Signalez les vulnérabilités avec le système privé de GitHub, jamais dans une
+issue publique.
+
+## Licences
+
+Le code source est distribué sous licence [MIT](LICENSE.md). Les contenus et
+données originaux de la v2 sont distribués sous [CC BY 4.0](CONTENT_LICENSE.md),
+sauf mention contraire documentée.

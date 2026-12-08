@@ -1,0 +1,43 @@
+# Legacy compatibility baseline
+
+## Guarantee
+
+Every legacy account and cumulative XP value must have exactly one v2 mapping
+before production traffic is switched. Legacy internal APIs and exercise
+sessions are not compatibility targets.
+
+## Current account constraints
+
+- Password hashes may use the production `SECRET_KEY` as a salt or the older
+  literal salt `abcd`.
+- A successful legacy login must replace the old hash with Argon2id and remove
+  the legacy credential.
+- When neither legacy verifier succeeds, ownership is recovered through a
+  short-lived email reset without discarding the account or XP.
+- Legacy verification and reset tokens are invalidated during migration.
+- First name, last name, institution, creation date, and avatar are migrated as
+  private legacy profile data. New accounts do not require these fields.
+- Cumulative XP is preserved. Period ranks are recalculated, and v2 skill
+  mastery starts unassessed.
+
+## Migration rules
+
+The migrator must support analysis-only and write modes, be idempotent, and
+produce a machine-readable reconciliation report. It maps every legacy integer
+identifier to a UUIDv7 and records parse failures without silently dropping
+rows.
+
+The production cutover stops when any account, leaderboard relationship, or XP
+value is missing, duplicated, or unresolved. The rollback restores the MariaDB
+snapshot and the previous application images.
+
+No production dump is available during development. Tests therefore use
+synthetic fixtures covering every known legacy hash and data shape. The first
+real analysis occurs during the announced maintenance window.
+
+## Linguistic data
+
+Legacy linguistic tables and population scripts are not a source of truth.
+They include regular/irregular classification errors and incomplete paradigms.
+Their lemmas may seed a review checklist, but every v2 form must be regenerated,
+sourced, and validated through the language-pack pipeline.
