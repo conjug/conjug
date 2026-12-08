@@ -1,119 +1,46 @@
-#=======================
-# Personal Project
-#=======================
 backend/remplir_db.py
 backend/populate_db.py
 
-# =======================
-# Python / Flask
-# =======================
-
-# Byte-compiled / optimized / DLL files
 **/__pycache__/
 *.py[cod]
 *$py.class
-
-# Distribution / packaging
+.eggs/
+*.egg-info/
+.coverage
+.coverage.*
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.venv/
 build/
 dist/
-*.egg-info/
-.eggs/
-
-# Flask instance folder (config, db, etc)
+htmlcov/
 instance/
 
-# Environments
 .env
-.env.all
-.env.prod
-
-# Pytest cache
-.pytest_cache/
-
-# mypy
-.mypy_cache/
-
-# VSCode Python settings
-.vscode/
-
-# SQLite database file (si utilisé)
+.env.*
+!.env.example
+!.env.*.example
 *.sqlite3
 
-# =======================
-# Node / React / Vite
-# =======================
-
-# Node modules
-frontend/node_modules/
-
-# Build output
-frontend/dist/
-
-# Log files
-frontend/npm-debug.log*
-frontend/yarn-debug.log*
-frontend/yarn-error.log*
-
-# Environment variables
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-
-# Vite cache
-frontend/.vite/
-
-# =======================
-# TailwindCSS (DaisyUI)
-# =======================
-# Pas d’artefacts spécifiques à ignorer, car Tailwind est un framework CSS généré dans dist/
-
-# =======================
-# Docker
-# =======================
-
-# Docker files / logs
-docker-compose.override.yml
 *.log
+node_modules/
+.vite/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 
-# Docker volumes
+compose.override.yaml
+docker-compose.override.yml
 docker-volume/
 
-# Docker env files
-.env
-
-# =======================
-# System / IDE / Misc
-# =======================
-
-# macOS
 .DS_Store
-
-# Windows
 Thumbs.db
 ehthumbs.db
 Desktop.ini
-
-# IDEs
 .vscode/
 .idea/
 *.sublime-workspace
 *.sublime-project
-
-# =======================
-# Others
-# =======================
-
-# Coverage reports
-htmlcov/
-.coverage
-
-# pytest cache
-.pytest_cache/
-
-# Pipenv
-Pipfile.lock
-
-# Jupyter Notebook checkpoints
 .ipynb_checkpoints/
 

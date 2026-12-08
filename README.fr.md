@@ -15,13 +15,22 @@ son architecture sans rompre l'accès aux comptes et XP historiques.
 La cible technique comprend Flask, React, Vite, PostgreSQL, Valkey et un
 stockage objet compatible S3, déployés par Docker Compose et Coolify.
 
+## Développement de Ch'aku
+
+```bash
+docker compose up --build
+```
+
+L'API v2 est disponible sur <http://localhost:5001>. Ses endpoints de vie et
+de disponibilité sont `/health/live` et `/health/ready`.
+
 ## Version actuelle
 
 Pour lancer l'application legacy localement :
 
 ```bash
 cp .env.exemple .env
-docker compose up --build
+docker compose -f compose.legacy.yaml up --build
 ```
 
 Le client est disponible sur <http://localhost:5173> et l'API sur

@@ -1,0 +1,59 @@
+name: conjug-chaku
+
+services:
+  api:
+    build:
+      context: ./apps/api
+    environment:
+      CONJUG_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-conjug}:${POSTGRES_PASSWORD:-conjug}@postgres:5432/${POSTGRES_DB:-conjug}
+      CONJUG_ENVIRONMENT: development
+      CONJUG_VALKEY_URL: redis://valkey:6379/0
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${API_PORT:-5001}:5000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://localhost:5000/health/ready')
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  postgres:
+    image: postgres:18.7-alpine3.23
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-conjug}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-conjug}
+      POSTGRES_USER: ${POSTGRES_USER:-conjug}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  valkey:
+    image: valkey/valkey:9.2.1-alpine3.24
+    ports:
+      - "127.0.0.1:${VALKEY_PORT:-6379}:6379"
+    volumes:
+      - valkey_data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres_data:
+  valkey_data:
