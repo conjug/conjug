@@ -26,6 +26,11 @@ remain in a private one-to-one mapping. The password hash becomes nullable so
 it can be removed immediately after an Argon2id upgrade. Verification and reset
 tokens are never copied.
 
+Password credentials are optional one-to-one account records. Once a modern
+credential exists, authentication never falls back to the legacy hash. A
+successful legacy verification creates an Argon2id credential and clears the
+legacy hash in the same database transaction.
+
 ## Migration rules
 
 The migrator must support analysis-only and write modes, be idempotent, and

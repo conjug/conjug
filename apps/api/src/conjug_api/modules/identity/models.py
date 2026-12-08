@@ -45,6 +45,11 @@ class Account(UuidPrimaryKeyMixin, TimestampedMixin, Base):
         cascade="all, delete-orphan",
         uselist=False,
     )
+    password_credential: Mapped[PasswordCredential | None] = relationship(
+        back_populates="account",
+        cascade="all, delete-orphan",
+        uselist=False,
+    )
 
 
 class LegacyAccount(Base):
@@ -72,3 +77,15 @@ class LegacyAccount(Base):
     )
 
     account: Mapped[Account] = relationship(back_populates="legacy")
+
+
+class PasswordCredential(TimestampedMixin, Base):
+    __tablename__ = "identity_password_credentials"
+
+    account_id: Mapped[UUID] = mapped_column(
+        ForeignKey("identity_accounts.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    password_hash: Mapped[str] = mapped_column(String(255))
+
+    account: Mapped[Account] = relationship(back_populates="password_credential")
