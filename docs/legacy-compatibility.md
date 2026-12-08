@@ -20,6 +20,10 @@ sessions are not compatibility targets.
 - Cumulative XP is preserved. Period ranks are recalculated, and v2 skill
   mastery starts unassessed.
 
+The cumulative legacy value becomes the account's canonical lifetime XP. The
+legacy level, weekly XP, monthly XP, and stored rank are not copied because
+they are derived or period-specific values.
+
 The v2 account stores normalized email and pseudonym values together with
 canonical lookup keys. Legacy-only profile fields and the old password hash
 remain in a private one-to-one mapping. The password hash becomes nullable so
