@@ -16,25 +16,32 @@ legacy implementation without breaking access to existing accounts and XP.
 
 | Path | Content |
 | --- | --- |
-| `frontend/` | React, TypeScript, Vite and Tailwind client, served by nginx |
-| `backend/` | Flask and SQLAlchemy API on MariaDB, served by gunicorn |
-| `admin/` | Administration panel (private submodule) |
+| `apps/api/` | Ch'aku API built with APIFlask, Pydantic and SQLAlchemy |
+| `frontend/` | Legacy React client, served by nginx |
+| `backend/` | Legacy Flask API on MariaDB, served by gunicorn |
+| `admin/` | Legacy administration panel (private submodule) |
 
-## Development
+## Ch'aku development
 
 ```bash
-cp .env.exemple .env
 docker compose up --build
 ```
 
-The client is served on <http://localhost:5173> and the API on
-<http://localhost:5000>.
+The v2 API is served on <http://localhost:5001>. Its liveness and readiness
+endpoints are `/health/live` and `/health/ready`.
+
+To run the legacy application instead:
+
+```bash
+cp .env.exemple .env
+docker compose -f compose.legacy.yaml up --build
+```
 
 ## Production
 
 ```bash
 cp .env.prod.exemple .env.prod
-docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build
+docker compose --env-file .env.prod -f compose.legacy.production.yaml up -d --build
 ```
 
 The empty variables in `.env.prod` are required. No port is published: route

@@ -1,0 +1,70 @@
+name: API
+
+on:
+  pull_request:
+    paths:
+      - "apps/api/**"
+      - "compose*.yaml"
+      - ".github/workflows/api.yml"
+  push:
+    branches:
+      - conjug-chaku
+    paths:
+      - "apps/api/**"
+      - "compose*.yaml"
+      - ".github/workflows/api.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install uv and Python
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.14"
+          version: latest-known
+          require-checksums: true
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Check formatting
+        run: uv run ruff format --check .
+
+      - name: Lint
+        run: uv run ruff check .
+
+      - name: Type-check
+        run: uv run mypy
+
+      - name: Test
+        run: uv run pytest
+
+      - name: Build the container image
+        run: docker build --tag conjug-api:test .
+
+      - name: Validate Compose files
+        working-directory: .
+        env:
+          MYSQL_DATABASE: test
+          MYSQL_PASSWORD: test
+          MYSQL_ROOT_PASSWORD: test
+          MYSQL_USER: test
+          SECRET_KEY: test
+        run: |
+          docker compose config --quiet
+          docker compose -f compose.legacy.yaml config --quiet
+          docker compose -f compose.legacy.production.yaml config --quiet
