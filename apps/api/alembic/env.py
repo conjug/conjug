@@ -2,9 +2,9 @@ from sqlalchemy import create_engine, pool
 
 from alembic import context
 from conjug_api.config import Settings
-from conjug_api.infrastructure.model import Base
+from conjug_api.modules.identity.models import Account
 
-target_metadata = Base.metadata
+target_metadata = Account.metadata
 autogenerate_plugins = ["alembic.autogenerate.*", "alembic.ext.checkconstraint_byname"]
 
 
