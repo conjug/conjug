@@ -54,7 +54,7 @@ jobs:
         run: uv run pytest
 
       - name: Build the container image
-        run: docker build --tag conjug-api:test .
+        run: docker build --tag conjug-api:dev .
 
       - name: Validate Compose files
         working-directory: .
@@ -68,3 +68,22 @@ jobs:
           docker compose config --quiet
           docker compose -f compose.legacy.yaml config --quiet
           docker compose -f compose.legacy.production.yaml config --quiet
+
+      - name: Start the integration stack
+        working-directory: .
+        run: docker compose up --detach --wait --no-build
+
+      - name: Check the migrated schema
+        working-directory: .
+        run: docker compose run --rm --no-deps migrate alembic check
+
+      - name: Smoke-test the API
+        working-directory: .
+        run: |
+          curl --fail --silent --show-error http://localhost:5001/health/live
+          curl --fail --silent --show-error http://localhost:5001/health/ready
+
+      - name: Stop the integration stack
+        if: always()
+        working-directory: .
+        run: docker compose down --volumes --remove-orphans

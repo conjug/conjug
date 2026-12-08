@@ -21,7 +21,7 @@ class StubProbe:
 
 def build_app(probes: Mapping[str, Probe]) -> APIFlask:
     settings = Settings(environment="test")
-    return create_app(settings, ReadinessService(probes))
+    return create_app(settings, readiness=ReadinessService(probes))
 
 
 @pytest.fixture

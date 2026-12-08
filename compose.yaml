@@ -1,14 +1,19 @@
 name: conjug-chaku
 
+x-api-environment: &api-environment
+  CONJUG_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-conjug}:${POSTGRES_PASSWORD:-conjug}@postgres:5432/${POSTGRES_DB:-conjug}
+  CONJUG_ENVIRONMENT: development
+  CONJUG_VALKEY_URL: redis://valkey:6379/0
+
 services:
   api:
+    image: conjug-api:dev
     build:
       context: ./apps/api
-    environment:
-      CONJUG_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-conjug}:${POSTGRES_PASSWORD:-conjug}@postgres:5432/${POSTGRES_DB:-conjug}
-      CONJUG_ENVIRONMENT: development
-      CONJUG_VALKEY_URL: redis://valkey:6379/0
+    environment: *api-environment
     depends_on:
+      migrate:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       valkey:
@@ -25,6 +30,15 @@ services:
       timeout: 3s
       retries: 5
       start_period: 10s
+
+  migrate:
+    image: conjug-api:dev
+    pull_policy: never
+    environment: *api-environment
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   postgres:
     image: postgres:18.7-alpine3.23
