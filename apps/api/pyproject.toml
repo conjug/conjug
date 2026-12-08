@@ -14,6 +14,7 @@ dependencies = [
   "email-validator>=2.4,<3",
   "gunicorn>=27.0.1,<28",
   "psycopg[binary]>=3.3.9,<4",
+  "pymysql>=1.1.2,<2",
   "pydantic>=2.14.4,<3",
   "pydantic-settings>=2.16.4,<3",
   "redis>=8.2,<9",

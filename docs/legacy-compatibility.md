@@ -15,6 +15,8 @@ sessions are not compatibility targets.
 - When neither legacy verifier succeeds, ownership is recovered through a
   short-lived email reset without discarding the account or XP.
 - Legacy verification and reset tokens are invalidated during migration.
+- The verified-email flag is preserved when a verification row exists. A
+  missing verification row is treated as unverified.
 - First name, last name, institution, creation date, and avatar are migrated as
   private legacy profile data. New accounts do not require these fields.
 - Cumulative XP is preserved. Period ranks are recalculated, and v2 skill
@@ -45,6 +47,19 @@ rows.
 The production cutover stops when any account, leaderboard relationship, or XP
 value is missing, duplicated, or unresolved. The rollback restores the MariaDB
 snapshot and the previous application images.
+
+Run the analysis with a dedicated read-only MariaDB account:
+
+```bash
+cd apps/api
+CONJUG_LEGACY_DATABASE_URL='mysql+pymysql://user:password@host/database?charset=utf8mb4' \
+  uv run python -m conjug_api.migration
+```
+
+The command writes a deterministic JSON report to standard output. It exits
+with status `0` only when the source is ready and with status `2` for blocking
+data, schema, configuration, or connection errors. Reports contain no email,
+pseudonym, password hash, or token values.
 
 No production dump is available during development. Tests therefore use
 synthetic fixtures covering every known legacy hash and data shape. The first
