@@ -22,7 +22,14 @@ docker compose up --build
 ```
 
 L'API v2 est disponible sur <http://localhost:5001>. Ses endpoints de vie et
-de disponibilité sont `/health/live` et `/health/ready`.
+de disponibilité sont `/health/live` et `/health/ready`. Les migrations du
+schéma sont exécutées avant le démarrage de l'API.
+
+Pour vérifier que la base correspond aux métadonnées SQLAlchemy :
+
+```bash
+docker compose run --rm migrate alembic check
+```
 
 ## Version actuelle
 
