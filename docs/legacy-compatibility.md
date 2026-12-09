@@ -61,6 +61,20 @@ with status `0` only when the source is ready and with status `2` for blocking
 data, schema, configuration, or connection errors. Reports contain no email,
 pseudonym, password hash, or token values.
 
+After stopping writes to the legacy application and accepting a ready analysis,
+run the transactional import:
+
+```bash
+cd apps/api
+CONJUG_LEGACY_DATABASE_URL='mysql+pymysql://user:password@host/database?charset=utf8mb4' \
+CONJUG_DATABASE_URL='postgresql+psycopg://user:password@host/database' \
+  uv run python -m conjug_api.migration --write
+```
+
+The import creates the account, private legacy mapping, and lifetime XP score
+in one PostgreSQL transaction. Repeated executions reuse existing legacy
+mappings and report target conflicts without overwriting them.
+
 No production dump is available during development. Tests therefore use
 synthetic fixtures covering every known legacy hash and data shape. The first
 real analysis occurs during the announced maintenance window.

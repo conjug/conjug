@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from typing import Never
 
 import pytest
 from sqlalchemy import (
@@ -12,10 +13,16 @@ from sqlalchemy import (
     String,
     Table,
     create_engine,
+    select,
 )
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
 from conjug_api.migration.__main__ import main
-from conjug_api.migration.legacy import LegacyAnalyzer, LegacySchemaError
+from conjug_api.migration.importer import LegacyImporter
+from conjug_api.migration.legacy import LegacyAnalyzer, LegacySchemaError, LegacySnapshot
+from conjug_api.models import metadata as target_metadata
+from conjug_api.modules.identity.models import Account
 
 VALID_PASSWORD_HASH = "e1b6d6bbe12737a07e3c5229c536586d7def125ad2f147839929b90c731ae5d5"
 
@@ -255,7 +262,7 @@ def test_cli_requires_source_url(
 ) -> None:
     monkeypatch.delenv("CONJUG_LEGACY_DATABASE_URL", raising=False)
 
-    exit_code = main()
+    exit_code = main([])
     output = json.loads(capsys.readouterr().out)
 
     assert exit_code == 2
@@ -277,7 +284,7 @@ def test_cli_emits_deterministic_json_report(
     engine.dispose()
     monkeypatch.setenv("CONJUG_LEGACY_DATABASE_URL", database_url)
 
-    exit_code = main()
+    exit_code = main([])
     output = capsys.readouterr().out
 
     assert exit_code == 0
@@ -295,7 +302,7 @@ def test_cli_suppresses_schema_error_details(
     database_url = f"sqlite+pysqlite:///{tmp_path / 'invalid.db'}"
     monkeypatch.setenv("CONJUG_LEGACY_DATABASE_URL", database_url)
 
-    exit_code = main()
+    exit_code = main([])
     output = json.loads(capsys.readouterr().out)
 
     assert exit_code == 2
@@ -308,8 +315,84 @@ def test_cli_suppresses_connection_error_details(
 ) -> None:
     monkeypatch.setenv("CONJUG_LEGACY_DATABASE_URL", "invalid-database-url")
 
-    exit_code = main()
+    exit_code = main([])
     output = json.loads(capsys.readouterr().out)
 
     assert exit_code == 2
     assert output["issues"] == [{"code": "source_unavailable", "legacy_user_ids": []}]
+
+
+def test_cli_write_is_idempotent(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    source_url = f"sqlite+pysqlite:///{tmp_path / 'source.db'}"
+    target_url = f"sqlite+pysqlite:///{tmp_path / 'target.db'}"
+    source_engine = create_engine(source_url)
+    tables = create_legacy_schema(source_engine)
+    with source_engine.begin() as connection:
+        connection.execute(tables["user"].insert(), account_values(42))
+        connection.execute(
+            tables["leaderboard"].insert(),
+            leaderboard_values(1, 42, lifetime_xp=1234),
+        )
+    source_engine.dispose()
+    target_engine = create_engine(target_url)
+    target_metadata.create_all(target_engine)
+    target_engine.dispose()
+    monkeypatch.setenv("CONJUG_LEGACY_DATABASE_URL", source_url)
+    monkeypatch.setenv("CONJUG_DATABASE_URL", target_url)
+
+    first_exit_code = main(["--write"])
+    first_output = json.loads(capsys.readouterr().out)
+    second_exit_code = main(["--write"])
+    second_output = json.loads(capsys.readouterr().out)
+
+    assert first_exit_code == 0
+    assert first_output["write"] == {
+        "created_accounts": 1,
+        "existing_accounts": 0,
+    }
+    assert second_exit_code == 0
+    assert second_output["write"] == {
+        "created_accounts": 0,
+        "existing_accounts": 1,
+    }
+    target_engine = create_engine(target_url)
+    with Session(target_engine) as session:
+        account = session.scalar(select(Account))
+        assert account is not None
+        assert account.id.version == 7
+    target_engine.dispose()
+
+
+def test_cli_suppresses_target_write_error_details(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    source_url = f"sqlite+pysqlite:///{tmp_path / 'source.db'}"
+    target_url = f"sqlite+pysqlite:///{tmp_path / 'target.db'}"
+    source_engine = create_engine(source_url)
+    tables = create_legacy_schema(source_engine)
+    with source_engine.begin() as connection:
+        connection.execute(tables["user"].insert(), account_values(42))
+        connection.execute(tables["leaderboard"].insert(), leaderboard_values(1, 42))
+    source_engine.dispose()
+    monkeypatch.setenv("CONJUG_LEGACY_DATABASE_URL", source_url)
+    monkeypatch.setenv("CONJUG_DATABASE_URL", target_url)
+
+    def fail_import(
+        importer: LegacyImporter,
+        snapshot: LegacySnapshot,
+    ) -> Never:
+        raise IntegrityError("private statement", {}, ValueError("private value"))
+
+    monkeypatch.setattr(LegacyImporter, "import_snapshot", fail_import)
+
+    exit_code = main(["--write"])
+    output = json.loads(capsys.readouterr().out)
+
+    assert exit_code == 2
+    assert output["issues"] == [{"code": "target_write_failed", "legacy_user_ids": []}]
