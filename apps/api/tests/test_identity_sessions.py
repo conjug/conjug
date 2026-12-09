@@ -57,7 +57,10 @@ def test_session_round_trip_stores_only_a_verifier_hash() -> None:
     assert payload["account_id"] == str(account_id)
     assert payload["verifier_hash"] != verifier
     assert verifier not in stored_value
+    assert payload["csrf_hash"] != created.csrf_token
+    assert created.csrf_token not in stored_value
     assert store.resolve(created.token) == account_id
+    assert store.resolve_for_write(created.token, created.csrf_token) == account_id
 
 
 def test_session_resolution_accepts_byte_responses() -> None:
@@ -95,7 +98,10 @@ def test_wrong_or_malformed_tokens_are_rejected() -> None:
         "[]",
         '{"account_id":"invalid","verifier_hash":"invalid"}',
         '{"account_id":"00000000-0000-0000-0000-000000000000"}',
-        ('{"account_id":"00000000-0000-0000-0000-000000000000","verifier_hash":"invalid"}'),
+        (
+            '{"account_id":"00000000-0000-0000-0000-000000000000",'
+            '"csrf_hash":"invalid","verifier_hash":"invalid"}'
+        ),
     ],
 )
 def test_invalid_stored_sessions_are_rejected(stored_value: str) -> None:
@@ -125,13 +131,34 @@ def test_revoke_requires_the_verifier_and_is_idempotent() -> None:
     assert store.resolve(created.token) is None
 
 
+def test_write_resolution_requires_the_session_csrf_token() -> None:
+    backend = MemorySessionBackend()
+    store = SessionStore(backend, ttl_seconds=3600)
+    created = store.create(uuid7())
+
+    assert store.resolve_for_write(created.token, "A" * 43) is None
+    assert store.resolve_for_write(created.token, "malformed") is None
+    assert store.resolve_for_write("malformed", created.csrf_token) is None
+    assert store.resolve_for_write(created.token, created.csrf_token) is not None
+
+
 def test_session_creation_retries_identifier_collisions() -> None:
     backend = MemorySessionBackend()
     session_id = "A" * 24
     first_verifier = "B" * 43
     second_verifier = "C" * 43
     values = token_factory(
-        [session_id, first_verifier, session_id, second_verifier, "D" * 24, "E" * 43]
+        [
+            session_id,
+            first_verifier,
+            "C" * 43,
+            session_id,
+            second_verifier,
+            "D" * 43,
+            "E" * 24,
+            "F" * 43,
+            "G" * 43,
+        ]
     )
     store = SessionStore(
         backend,
@@ -143,7 +170,7 @@ def test_session_creation_retries_identifier_collisions() -> None:
     second = store.create(UUID(int=2))
 
     assert first.token == f"{session_id}.{first_verifier}"
-    assert second.token == f"{'D' * 24}.{'E' * 43}"
+    assert second.token == f"{'E' * 24}.{'F' * 43}"
 
 
 def test_session_creation_stops_after_repeated_collisions() -> None:
@@ -151,7 +178,7 @@ def test_session_creation_stops_after_repeated_collisions() -> None:
     session_id = "A" * 24
     verifier = "B" * 43
     backend.records[f"{SESSION_KEY_PREFIX}{session_id}"] = "occupied"
-    values = token_factory([session_id, verifier] * SESSION_CREATION_ATTEMPTS)
+    values = token_factory([session_id, verifier, "C" * 43] * SESSION_CREATION_ATTEMPTS)
     store = SessionStore(
         backend,
         ttl_seconds=3600,
@@ -168,7 +195,7 @@ def test_session_configuration_rejects_invalid_values() -> None:
     with pytest.raises(ValueError, match="TTL"):
         SessionStore(backend, ttl_seconds=0)
 
-    invalid_values = token_factory(["short", "also-short"])
+    invalid_values = token_factory(["short", "also-short", "still-short"])
     store = SessionStore(
         backend,
         ttl_seconds=3600,

@@ -11,6 +11,10 @@ from conjug_api.modules.identity.models import Account, PasswordCredential
 ARGON2_MEMORY_COST = 19_456
 ARGON2_PARALLELISM = 1
 ARGON2_TIME_COST = 2
+DUMMY_PASSWORD_HASH = (
+    "$argon2id$v=19$m=19456,t=2,p=1$h7hFzzV4Sg8MOI6ro2F4Gg$"
+    "TOUD+HZYoelovgHkHeE4xfRiBxJQVIb15Nlx+N0myuE"
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,6 +71,7 @@ class CredentialService:
 
         legacy = account.legacy
         if legacy is None or legacy.legacy_password_hash is None:
+            self.consume_verification_time(password)
             return CredentialVerification(verified=False)
 
         if not verify_legacy_password(
@@ -74,6 +79,7 @@ class CredentialService:
             password,
             legacy_secret,
         ):
+            self.consume_verification_time(password)
             return CredentialVerification(verified=False)
 
         account.password_credential = PasswordCredential(
@@ -81,6 +87,9 @@ class CredentialService:
         )
         legacy.legacy_password_hash = None
         return CredentialVerification(verified=True, upgraded=True)
+
+    def consume_verification_time(self, password: str) -> None:
+        self._passwords.verify(DUMMY_PASSWORD_HASH, password)
 
 
 def verify_legacy_password(

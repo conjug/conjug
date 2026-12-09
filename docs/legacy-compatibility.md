@@ -10,6 +10,8 @@ sessions are not compatibility targets.
 
 - Password hashes may use the production `SECRET_KEY` as a salt or the older
   literal salt `abcd`.
+- `CONJUG_LEGACY_PASSWORD_SECRET` must contain that production `SECRET_KEY`
+  until every migrated password has been upgraded or reset.
 - A successful legacy login must replace the old hash with Argon2id and remove
   the legacy credential.
 - When neither legacy verifier succeeds, ownership is recovered through a
