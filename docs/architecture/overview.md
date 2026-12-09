@@ -29,6 +29,12 @@ Valkey stores only the verifier hash with an absolute expiry, so a read-only
 session-store disclosure does not expose reusable bearer credentials. Session
 resolution never extends that expiry.
 
+The browser receives the session credential in an HttpOnly cookie and a
+separate session-bound CSRF token for state-changing requests. Production
+cookies use the `__Host-` prefix, `Secure`, `SameSite=Lax`, and `Path=/`.
+Authentication responses are never cached. Login attempts are limited by a
+hashed normalized identifier; raw emails are not stored in Valkey keys.
+
 ## Delivery
 
 The public application uses React Router server rendering and same-origin API

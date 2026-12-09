@@ -3,6 +3,7 @@ name: conjug-chaku
 x-api-environment: &api-environment
   CONJUG_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-conjug}:${POSTGRES_PASSWORD:-conjug}@postgres:5432/${POSTGRES_DB:-conjug}
   CONJUG_ENVIRONMENT: development
+  CONJUG_LEGACY_PASSWORD_SECRET: ${LEGACY_PASSWORD_SECRET:-development-only}
   CONJUG_VALKEY_URL: redis://valkey:6379/0
 
 services:
