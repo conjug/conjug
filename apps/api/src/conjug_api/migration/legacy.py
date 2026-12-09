@@ -1,6 +1,7 @@
 from collections import defaultdict
 from dataclasses import asdict, dataclass
 from re import fullmatch
+from typing import cast
 
 from sqlalchemy import Engine, MetaData, Table, inspect, select
 from sqlalchemy.engine import RowMapping
@@ -71,6 +72,30 @@ class AnalysisReport:
         }
 
 
+@dataclass(frozen=True, repr=False, slots=True)
+class LegacyAccountRecord:
+    legacy_user_id: int
+    email: str
+    email_key: str
+    pseudonym: str
+    pseudonym_key: str
+    email_verified: bool
+    password_hash: str
+    first_name: str
+    last_name: str
+    institution: str | None
+    creation_date_raw: str
+    avatar_reference: str
+    day_streak: int
+    lifetime_xp: int
+
+
+@dataclass(frozen=True, slots=True)
+class LegacySnapshot:
+    report: AnalysisReport
+    accounts: tuple[LegacyAccountRecord, ...]
+
+
 class LegacySchemaError(RuntimeError):
     pass
 
@@ -80,6 +105,9 @@ class LegacyAnalyzer:
         self._engine = engine
 
     def analyze(self) -> AnalysisReport:
+        return self.snapshot().report
+
+    def snapshot(self) -> LegacySnapshot:
         tables = _reflect_tables(self._engine)
         with self._engine.connect() as connection:
             users = list(connection.execute(select(tables["user"])).mappings())
@@ -101,7 +129,7 @@ class LegacyAnalyzer:
             )
 
         issues = _analyze_rows(users, leaderboards, verifications)
-        return AnalysisReport(
+        report = AnalysisReport(
             counts=AnalysisCounts(
                 accounts=len(users),
                 leaderboards=len(leaderboards),
@@ -109,6 +137,10 @@ class LegacyAnalyzer:
             ),
             issues=tuple(sorted(issues, key=_issue_sort_key)),
         )
+        accounts: tuple[LegacyAccountRecord, ...] = ()
+        if report.ready:
+            accounts = _build_records(users, leaderboards, verifications)
+        return LegacySnapshot(report=report, accounts=accounts)
 
 
 def _reflect_tables(engine: Engine) -> dict[str, Table]:
@@ -191,6 +223,12 @@ def _analyze_rows(
                 issues.append(MigrationIssue("invalid_lifetime_xp", (legacy_user_id,)))
             elif lifetime_xp < 0:
                 issues.append(MigrationIssue("negative_lifetime_xp", (legacy_user_id,)))
+
+        verification_rows = verifications_by_user_id.get(legacy_user_id, [])
+        if len(verification_rows) == 1:
+            verification = verification_rows[0].get("verif")
+            if not isinstance(verification, (bool, int)) or verification not in (0, 1):
+                issues.append(MigrationIssue("invalid_email_verification", (legacy_user_id,)))
 
     issues.extend(_collision_issues(email_keys, "duplicate_email_key"))
     issues.extend(_collision_issues(pseudonym_keys, "duplicate_pseudonym_key"))
@@ -304,3 +342,40 @@ def _integer_value(value: object) -> int | None:
 
 def _issue_sort_key(issue: MigrationIssue) -> tuple[str, tuple[int, ...]]:
     return issue.code, issue.legacy_user_ids
+
+
+def _build_records(
+    users: list[RowMapping],
+    leaderboards: list[RowMapping],
+    verifications: list[RowMapping],
+) -> tuple[LegacyAccountRecord, ...]:
+    leaderboards_by_user_id = _group_by_user_id(leaderboards, "user_id")
+    verifications_by_user_id = _group_by_user_id(verifications, "user_id")
+    records: list[LegacyAccountRecord] = []
+    for row in sorted(users, key=lambda item: cast(int, item["id"])):
+        legacy_user_id = cast(int, row["id"])
+        email = normalize_email(cast(str, row["email"]))
+        pseudonym = normalize_pseudonym(cast(str, row["username"]))
+        leaderboard = leaderboards_by_user_id[legacy_user_id][0]
+        verification_rows = verifications_by_user_id.get(legacy_user_id, [])
+        records.append(
+            LegacyAccountRecord(
+                legacy_user_id=legacy_user_id,
+                email=email.value,
+                email_key=email.key,
+                pseudonym=pseudonym.value,
+                pseudonym_key=pseudonym.key,
+                email_verified=(
+                    bool(verification_rows[0]["verif"]) if verification_rows else False
+                ),
+                password_hash=cast(str, row["password"]),
+                first_name=cast(str, row["first_name"]),
+                last_name=cast(str, row["last_name"]),
+                institution=cast(str | None, row["institution"]),
+                creation_date_raw=cast(str, row["date_creation"]),
+                avatar_reference=cast(str, row["logo"]),
+                day_streak=cast(int, row["day_streak"]),
+                lifetime_xp=cast(int, leaderboard["xp"]),
+            )
+        )
+    return tuple(records)

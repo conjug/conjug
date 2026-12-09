@@ -1,22 +1,28 @@
+import argparse
 import json
 import os
+from collections.abc import Sequence
 
 from sqlalchemy import Engine, create_engine
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
+from conjug_api.migration.importer import LegacyImporter
 from conjug_api.migration.legacy import LegacyAnalyzer, LegacySchemaError
 
 
-def main() -> int:
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--write", action="store_true")
+    arguments = parser.parse_args(argv)
     source_url = os.getenv("CONJUG_LEGACY_DATABASE_URL")
     if not source_url:
         _write_error("missing_source_url")
         return 2
 
-    engine: Engine | None = None
+    source_engine: Engine | None = None
     try:
-        engine = create_engine(source_url, pool_pre_ping=True)
-        report = LegacyAnalyzer(engine).analyze()
+        source_engine = create_engine(source_url, pool_pre_ping=True)
+        snapshot = LegacyAnalyzer(source_engine).snapshot()
     except LegacySchemaError:
         _write_error("invalid_source_schema")
         return 2
@@ -24,26 +30,49 @@ def main() -> int:
         _write_error("source_unavailable")
         return 2
     finally:
-        if engine is not None:
-            engine.dispose()
+        if source_engine is not None:
+            source_engine.dispose()
 
-    print(json.dumps(report.as_dict(), sort_keys=True, separators=(",", ":")))
-    return 0 if report.ready else 2
+    if not arguments.write or not snapshot.report.ready:
+        _write_json(snapshot.report.as_dict())
+        return 0 if snapshot.report.ready else 2
+
+    target_url = os.getenv("CONJUG_DATABASE_URL")
+    if not target_url:
+        _write_error("missing_target_url")
+        return 2
+
+    target_engine: Engine | None = None
+    try:
+        target_engine = create_engine(target_url, pool_pre_ping=True)
+        result = LegacyImporter(target_engine).import_snapshot(snapshot)
+    except IntegrityError:
+        _write_error("target_write_failed")
+        return 2
+    except SQLAlchemyError:
+        _write_error("target_unavailable")
+        return 2
+    finally:
+        if target_engine is not None:
+            target_engine.dispose()
+
+    _write_json(result.as_dict(snapshot.report))
+    return 0 if result.ready else 2
 
 
 def _write_error(code: str) -> None:
-    print(
-        json.dumps(
-            {
-                "schema_version": 1,
-                "ready": False,
-                "counts": None,
-                "issues": [{"code": code, "legacy_user_ids": []}],
-            },
-            sort_keys=True,
-            separators=(",", ":"),
-        )
+    _write_json(
+        {
+            "schema_version": 1,
+            "ready": False,
+            "counts": None,
+            "issues": [{"code": code, "legacy_user_ids": []}],
+        }
     )
+
+
+def _write_json(report: dict[str, object]) -> None:
+    print(json.dumps(report, sort_keys=True, separators=(",", ":")))
 
 
 if __name__ == "__main__":
