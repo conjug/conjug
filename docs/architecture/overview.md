@@ -24,6 +24,11 @@ caches, job queues, and distributed locks. Garage stores editorial media and is
 backed up to external Scaleway Object Storage. RQ workers process email, media,
 exports, and push notifications. A single scheduler enqueues periodic work.
 
+Session cookies contain an independent random lookup identifier and verifier.
+Valkey stores only the verifier hash with an absolute expiry, so a read-only
+session-store disclosure does not expose reusable bearer credentials. Session
+resolution never extends that expiry.
+
 ## Delivery
 
 The public application uses React Router server rendering and same-origin API
