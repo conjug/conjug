@@ -156,6 +156,7 @@ def test_valid_pack_loads_with_language_neutral_references(tmp_path: Path) -> No
     }
     assert pack.lexemes.lexemes[0].lemma == "hablar"
     assert pack.forms.forms[0].forms[0].value == "hablo"
+    assert pack.attribution == "# Attribution\n\nSynthetic test data.\n"
 
 
 def test_pack_rejects_checksum_mismatches(tmp_path: Path) -> None:
