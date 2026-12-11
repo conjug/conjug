@@ -42,6 +42,11 @@ proxying. The administration application is built separately and uses an
 isolated session. The API is described by OpenAPI and generates the TypeScript
 client used by both frontends.
 
+Public linguistic endpoints discover active languages and expose dictionary
+search and lexeme details from the derived read model. Successful responses use
+short public cache lifetimes and ETags; pack activation changes the represented
+version without changing endpoint structure.
+
 Coolify deploys the production Compose definition behind the existing
 Cloudflare Tunnel. Release tags trigger deployment only after required CI
 checks pass. Database migrations run as an explicit pre-deploy job.
