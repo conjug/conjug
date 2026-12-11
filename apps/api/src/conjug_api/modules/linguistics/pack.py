@@ -234,6 +234,7 @@ class LanguagePack:
     features: FeatureCatalog
     lexemes: LexemeCatalog
     forms: FormCatalog
+    attribution: str
 
 
 class LanguagePackLoader:
@@ -263,6 +264,9 @@ class LanguagePackLoader:
             forms=self._load_model(
                 _pack_path(root, manifest.files.forms.path),
                 FormCatalog,
+            ),
+            attribution=_pack_path(root, manifest.files.attribution.path).read_text(
+                encoding="utf-8"
             ),
         )
         issues = _semantic_issues(pack)

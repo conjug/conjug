@@ -101,6 +101,26 @@ The command emits one compact JSON object and returns `0` when valid or `2`
 when invalid. Error codes and locations are deterministic so CI and editorial
 tools can consume them.
 
+After the database migrations have run, import a validated pack with:
+
+```bash
+uv run python -m conjug_api.modules.linguistics import ../../language-packs/<language>
+```
+
+The command uses `CONJUG_DATABASE_URL`. Import is idempotent and always leaves a
+new version inactive. Reusing a version number with different source bytes is
+rejected; update the pack version instead of rewriting imported history.
+
+Activate a tested version in a separate operation:
+
+```bash
+uv run python -m conjug_api.modules.linguistics activate <language-tag> <version>
+```
+
+Activation changes one database pointer in a transaction. Readers therefore
+observe either the previous complete version or the new complete version, never
+a partially switched pack.
+
 Regenerate the committed schemas after changing the Python contract:
 
 ```bash
