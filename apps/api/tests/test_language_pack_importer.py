@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Any, cast
 
 import pytest
-from sqlalchemy import Engine, Table, create_engine, func, select
+from sqlalchemy import Engine, Table, create_engine, delete, func, select
 from sqlalchemy.orm import Session
 
 from conjug_api.models import metadata
@@ -16,8 +16,12 @@ from conjug_api.modules.linguistics.importer import (
 )
 from conjug_api.modules.linguistics.models import (
     ActiveLanguagePack,
+    ConjugationSlot,
+    InflectedForm,
     Language,
     LanguagePackVersion,
+    Lexeme,
+    Translation,
 )
 from conjug_api.modules.linguistics.pack import (
     FeatureCatalog,
@@ -81,6 +85,8 @@ def language_pack(
                     "features": {"Mood": "Ind"},
                 }
             ],
+            "groups": [{"id": "first-conjugation", "labels": {"fr": "Premier groupe"}}],
+            "variants": [{"id": "regional", "labels": {"fr": "Régional"}}],
         }
     )
     lexemes = LexemeCatalog.model_validate(
@@ -90,7 +96,8 @@ def language_pack(
                 {
                     "id": lemma,
                     "lemma": lemma,
-                    "translations": {"fr": ["parler"]},
+                    "group_id": "first-conjugation",
+                    "translations": {"fr": ["parler" if lemma == "hablar" else "manger"]},
                     "source_ids": ["synthetic-source"],
                 }
             ],
@@ -103,7 +110,12 @@ def language_pack(
                 {
                     "lexeme_id": lemma,
                     "slot_id": "indicative",
-                    "forms": [{"value": "hablo"}],
+                    "forms": [
+                        {
+                            "value": "hablo" if lemma == "hablar" else "como",
+                            "variant_ids": ["regional"],
+                        }
+                    ],
                     "source_ids": ["synthetic-source"],
                 }
             ],
@@ -180,6 +192,10 @@ def test_import_is_inactive_and_idempotent() -> None:
         assert stored.attribution.startswith("# Attribution")
         assert len(stored.content_digest) == 64
         assert session.scalar(select(func.count()).select_from(ActiveLanguagePack)) == 0
+        assert session.scalar(select(func.count()).select_from(ConjugationSlot)) == 1
+        assert session.scalar(select(func.count()).select_from(Lexeme)) == 1
+        assert session.scalar(select(func.count()).select_from(Translation)) == 1
+        assert session.scalar(select(func.count()).select_from(InflectedForm)) == 1
     engine.dispose()
 
 
@@ -196,6 +212,27 @@ def test_import_rejects_changed_content_for_an_existing_version() -> None:
         assert stored is not None
         assert stored.lexeme_document["lexemes"][0]["lemma"] == "hablar"
         assert session.scalar(select(func.count()).select_from(LanguagePackVersion)) == 1
+    engine.dispose()
+
+
+def test_reimport_backfills_a_snapshot_without_a_read_model() -> None:
+    engine = target_engine()
+    importer = LanguagePackImporter(engine)
+    importer.import_pack(language_pack())
+    with Session(engine) as session, session.begin():
+        session.execute(delete(InflectedForm))
+        session.execute(delete(Translation))
+        session.execute(delete(Lexeme))
+        session.execute(delete(ConjugationSlot))
+
+    result = importer.import_pack(language_pack())
+
+    assert result.created is False
+    with Session(engine) as session:
+        assert session.scalar(select(func.count()).select_from(ConjugationSlot)) == 1
+        assert session.scalar(select(func.count()).select_from(Lexeme)) == 1
+        assert session.scalar(select(func.count()).select_from(Translation)) == 1
+        assert session.scalar(select(func.count()).select_from(InflectedForm)) == 1
     engine.dispose()
 
 

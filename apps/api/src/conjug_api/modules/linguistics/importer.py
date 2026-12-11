@@ -5,14 +5,19 @@ from typing import Any
 from uuid import UUID
 
 from sqlalchemy import Engine, select
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm import Session, sessionmaker
 
 from conjug_api.modules.linguistics.models import (
     ActiveLanguagePack,
+    ConjugationSlot,
+    InflectedForm,
     Language,
     LanguagePackVersion,
+    Lexeme,
+    Translation,
 )
 from conjug_api.modules.linguistics.pack import LanguagePack
+from conjug_api.modules.linguistics.search import normalize_search_term
 
 
 class LanguagePackVersionConflict(RuntimeError):
@@ -74,6 +79,11 @@ class LanguagePackImporter:
             if existing is not None:
                 if existing.content_digest != content_digest:
                     raise LanguagePackVersionConflict
+                materialized_lexeme = session.scalar(
+                    select(Lexeme.id).where(Lexeme.pack_version_id == existing.id).limit(1)
+                )
+                if materialized_lexeme is None:
+                    _materialize_pack(session, existing.id, pack)
                 return ImportResult(
                     language=language.tag,
                     version=existing.version,
@@ -94,6 +104,7 @@ class LanguagePackImporter:
             )
             session.add(pack_version)
             session.flush()
+            _materialize_pack(session, pack_version.id, pack)
             return ImportResult(
                 language=language.tag,
                 version=pack_version.version,
@@ -141,6 +152,82 @@ def _pack_documents(pack: LanguagePack) -> dict[str, dict[str, Any]]:
         "lexemes": pack.lexemes.model_dump(mode="json"),
         "forms": pack.forms.model_dump(mode="json"),
     }
+
+
+def _materialize_pack(session: Session, pack_version_id: UUID, pack: LanguagePack) -> None:
+    groups = {group.id: group.labels for group in pack.features.groups}
+    variants = {variant.id: variant.labels for variant in pack.features.variants}
+
+    slots = {
+        definition.id: ConjugationSlot(
+            pack_version_id=pack_version_id,
+            identifier=definition.id,
+            position=position,
+            labels=dict(definition.labels),
+            features=dict(definition.features),
+        )
+        for position, definition in enumerate(pack.features.slots)
+    }
+    session.add_all(slots.values())
+    session.flush()
+
+    lexemes = {
+        definition.id: Lexeme(
+            pack_version_id=pack_version_id,
+            identifier=definition.id,
+            lemma=definition.lemma,
+            lemma_key=normalize_search_term(definition.lemma),
+            group_identifier=definition.group_id,
+            group_labels=(
+                dict(groups[definition.group_id]) if definition.group_id is not None else None
+            ),
+            source_ids=list(definition.source_ids),
+            position=position,
+        )
+        for position, definition in enumerate(pack.lexemes.lexemes)
+    }
+    session.add_all(lexemes.values())
+    session.flush()
+
+    translations: list[Translation] = []
+    for lexeme_definition in pack.lexemes.lexemes:
+        position = 0
+        for locale, values in lexeme_definition.translations.items():
+            for value in values:
+                translations.append(
+                    Translation(
+                        pack_version_id=pack_version_id,
+                        lexeme_id=lexemes[lexeme_definition.id].id,
+                        locale=locale,
+                        value=value,
+                        search_key=normalize_search_term(value),
+                        position=position,
+                    )
+                )
+                position += 1
+    session.add_all(translations)
+
+    forms: list[InflectedForm] = []
+    position = 0
+    for form_definition in pack.forms.forms:
+        for surface in form_definition.forms:
+            forms.append(
+                InflectedForm(
+                    pack_version_id=pack_version_id,
+                    lexeme_id=lexemes[form_definition.lexeme_id].id,
+                    slot_id=slots[form_definition.slot_id].id,
+                    value=surface.value,
+                    search_key=normalize_search_term(surface.value),
+                    variant_ids=list(surface.variant_ids),
+                    variant_labels={
+                        variant_id: dict(variants[variant_id]) for variant_id in surface.variant_ids
+                    },
+                    source_ids=list(form_definition.source_ids),
+                    position=position,
+                )
+            )
+            position += 1
+    session.add_all(forms)
 
 
 def _content_digest(documents: dict[str, dict[str, Any]], attribution: str) -> str:

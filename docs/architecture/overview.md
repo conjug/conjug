@@ -52,6 +52,8 @@ checks pass. Database migrations run as an explicit pre-deploy job.
 - Timestamps are stored in UTC using timezone-aware database types.
 - Append-only attempt events make offline synchronization idempotent.
 - Linguistic pack versions are imported inactive and activated atomically.
+- Validated pack snapshots remain authoritative; derived linguistic read tables
+  are rebuilt during import for dictionary and practice queries.
 - Educational content uses immutable versions and a published-version pointer.
 - Personal data never appears in logs, metrics, or analytics.
 
