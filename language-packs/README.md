@@ -109,7 +109,9 @@ uv run python -m conjug_api.modules.linguistics import ../../language-packs/<lan
 
 The command uses `CONJUG_DATABASE_URL`. Import is idempotent and always leaves a
 new version inactive. Reusing a version number with different source bytes is
-rejected; update the pack version instead of rewriting imported history.
+rejected; update the pack version instead of rewriting imported history. The
+same transaction materializes the dictionary and practice read model, so an
+imported version is either complete or absent.
 
 Activate a tested version in a separate operation:
 
