@@ -5,6 +5,7 @@ on:
     paths:
       - "apps/api/**"
       - "language-packs/**"
+      - "packages/api-client/openapi.json"
       - "compose*.yaml"
       - ".github/workflows/api.yml"
   push:
@@ -13,6 +14,7 @@ on:
     paths:
       - "apps/api/**"
       - "language-packs/**"
+      - "packages/api-client/openapi.json"
       - "compose*.yaml"
       - ".github/workflows/api.yml"
 

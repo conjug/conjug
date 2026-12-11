@@ -34,6 +34,21 @@ Les données linguistiques publiques sont accessibles avec :
 Ces endpoints n'exposent que les packs actifs et prennent en charge le cache
 public ainsi que les requêtes conditionnelles par ETag.
 
+Après avoir modifié un contrat d'API, mettez à jour le document OpenAPI et le
+client TypeScript généré :
+
+```bash
+cd apps/api
+uv run python -m conjug_api.openapi ../../packages/api-client/openapi.json
+cd ../..
+npm install
+npm run generate:api
+npm run typecheck
+```
+
+Les règles de génération et un exemple d'utilisation sont documentés dans
+[`@conjug/api-client`](packages/api-client/README.md).
+
 Pour vérifier que la base correspond aux métadonnées SQLAlchemy :
 
 ```bash
