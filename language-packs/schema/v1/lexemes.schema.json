@@ -1,0 +1,99 @@
+{
+  "$defs": {
+    "LexemeDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "group_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "minLength": 1,
+              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Group Id"
+        },
+        "id": {
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "lemma": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Lemma",
+          "type": "string"
+        },
+        "source_ids": {
+          "items": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Source Ids",
+          "type": "array"
+        },
+        "translations": {
+          "minProperties": 1,
+          "patternProperties": {
+            "^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-(?:[A-Z]{2}|[0-9]{3}))?(?:-[a-z0-9]{5,8}|-[0-9][a-z0-9]{3})*$": {
+              "items": {
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "propertyNames": {
+            "maxLength": 35,
+            "minLength": 2
+          },
+          "title": "Translations",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "lemma",
+        "translations",
+        "source_ids"
+      ],
+      "title": "LexemeDefinition",
+      "type": "object"
+    }
+  },
+  "$id": "https://conjug.fr/schemas/language-pack/v1/lexemes.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "lexemes": {
+      "items": {
+        "$ref": "#/$defs/LexemeDefinition"
+      },
+      "minItems": 1,
+      "title": "Lexemes",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema_version",
+    "lexemes"
+  ],
+  "title": "LexemeCatalog",
+  "type": "object"
+}

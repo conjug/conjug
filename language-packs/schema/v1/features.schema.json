@@ -1,0 +1,245 @@
+{
+  "$defs": {
+    "FeatureDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "labels": {
+          "patternProperties": {
+            "^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-(?:[A-Z]{2}|[0-9]{3}))?(?:-[a-z0-9]{5,8}|-[0-9][a-z0-9]{3})*$": {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "propertyNames": {
+            "maxLength": 35,
+            "minLength": 2
+          },
+          "title": "Labels",
+          "type": "object"
+        },
+        "name": {
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[A-Z][A-Za-z]*(?:\\[[a-z]+\\])?$",
+          "title": "Name",
+          "type": "string"
+        },
+        "values": {
+          "items": {
+            "$ref": "#/$defs/FeatureValueDefinition"
+          },
+          "minItems": 1,
+          "title": "Values",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "labels",
+        "values"
+      ],
+      "title": "FeatureDefinition",
+      "type": "object"
+    },
+    "FeatureValueDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^(?:[A-Z][A-Za-z0-9]*|[0-9]+)$",
+          "title": "Id",
+          "type": "string"
+        },
+        "labels": {
+          "patternProperties": {
+            "^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-(?:[A-Z]{2}|[0-9]{3}))?(?:-[a-z0-9]{5,8}|-[0-9][a-z0-9]{3})*$": {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "propertyNames": {
+            "maxLength": 35,
+            "minLength": 2
+          },
+          "title": "Labels",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "labels"
+      ],
+      "title": "FeatureValueDefinition",
+      "type": "object"
+    },
+    "GroupDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "labels": {
+          "patternProperties": {
+            "^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-(?:[A-Z]{2}|[0-9]{3}))?(?:-[a-z0-9]{5,8}|-[0-9][a-z0-9]{3})*$": {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "propertyNames": {
+            "maxLength": 35,
+            "minLength": 2
+          },
+          "title": "Labels",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "labels"
+      ],
+      "title": "GroupDefinition",
+      "type": "object"
+    },
+    "SlotDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "features": {
+          "minProperties": 1,
+          "patternProperties": {
+            "^[A-Z][A-Za-z]*(?:\\[[a-z]+\\])?$": {
+              "maxLength": 100,
+              "minLength": 1,
+              "pattern": "^(?:[A-Z][A-Za-z0-9]*|[0-9]+)$",
+              "type": "string"
+            }
+          },
+          "propertyNames": {
+            "maxLength": 100,
+            "minLength": 1
+          },
+          "title": "Features",
+          "type": "object"
+        },
+        "id": {
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "labels": {
+          "patternProperties": {
+            "^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-(?:[A-Z]{2}|[0-9]{3}))?(?:-[a-z0-9]{5,8}|-[0-9][a-z0-9]{3})*$": {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "propertyNames": {
+            "maxLength": 35,
+            "minLength": 2
+          },
+          "title": "Labels",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "labels",
+        "features"
+      ],
+      "title": "SlotDefinition",
+      "type": "object"
+    },
+    "VariantDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "labels": {
+          "patternProperties": {
+            "^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-(?:[A-Z]{2}|[0-9]{3}))?(?:-[a-z0-9]{5,8}|-[0-9][a-z0-9]{3})*$": {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "propertyNames": {
+            "maxLength": 35,
+            "minLength": 2
+          },
+          "title": "Labels",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "labels"
+      ],
+      "title": "VariantDefinition",
+      "type": "object"
+    }
+  },
+  "$id": "https://conjug.fr/schemas/language-pack/v1/features.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "features": {
+      "items": {
+        "$ref": "#/$defs/FeatureDefinition"
+      },
+      "minItems": 1,
+      "title": "Features",
+      "type": "array"
+    },
+    "groups": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/GroupDefinition"
+      },
+      "title": "Groups",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "slots": {
+      "items": {
+        "$ref": "#/$defs/SlotDefinition"
+      },
+      "minItems": 1,
+      "title": "Slots",
+      "type": "array"
+    },
+    "variants": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/VariantDefinition"
+      },
+      "title": "Variants",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "features",
+    "slots"
+  ],
+  "title": "FeatureCatalog",
+  "type": "object"
+}
