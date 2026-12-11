@@ -9,6 +9,8 @@ from conjug_api.modules.identity.authentication import AuthenticationService
 from conjug_api.modules.identity.routes import identity
 from conjug_api.modules.identity.sessions import SessionStore
 from conjug_api.modules.identity.throttling import LoginThrottle
+from conjug_api.modules.linguistics.reader import LinguisticReader
+from conjug_api.modules.linguistics.routes import linguistics
 from conjug_api.modules.system.routes import system
 from conjug_api.modules.system.service import ReadinessService
 
@@ -20,6 +22,7 @@ def create_app(
     session_store: SessionStore | None = None,
     login_throttle: LoginThrottle | None = None,
     authentication: AuthenticationService | None = None,
+    linguistic_reader: LinguisticReader | None = None,
 ) -> APIFlask:
     resolved_settings = settings or Settings()
     resolved_database = database or Database(resolved_settings.database_url)
@@ -52,6 +55,9 @@ def create_app(
         resolved_login_throttle,
         legacy_password_secret=resolved_settings.legacy_password_secret.get_secret_value(),
     )
+    app.extensions["linguistic_reader"] = linguistic_reader or LinguisticReader(
+        resolved_database.engine
+    )
     app.extensions["readiness"] = readiness or ReadinessService(
         {
             "database": resolved_database,
@@ -59,5 +65,6 @@ def create_app(
         }
     )
     app.register_blueprint(identity)
+    app.register_blueprint(linguistics)
     app.register_blueprint(system)
     return app

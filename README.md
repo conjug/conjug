@@ -32,6 +32,15 @@ The v2 API is served on <http://localhost:5001>. Its liveness and readiness
 endpoints are `/health/live` and `/health/ready`. Schema migrations run before
 the API starts.
 
+Public linguistic data is available through:
+
+- `GET /languages` for active language discovery;
+- `GET /languages/{language_tag}/lexemes?q=...&locale=...` for dictionary search;
+- `GET /languages/{language_tag}/lexemes/{identifier}` for a complete entry.
+
+These endpoints expose active packs only and return public cache headers and an
+ETag for conditional requests.
+
 Check that the database matches the SQLAlchemy metadata with:
 
 ```bash

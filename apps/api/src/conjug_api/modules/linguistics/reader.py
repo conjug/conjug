@@ -11,6 +11,7 @@ from conjug_api.modules.linguistics.models import (
     ConjugationSlot,
     InflectedForm,
     Language,
+    LanguagePackVersion,
     Lexeme,
     Translation,
 )
@@ -21,6 +22,12 @@ from conjug_api.modules.linguistics.search import normalize_search_term
 class TranslationView:
     locale: str
     value: str
+
+
+@dataclass(frozen=True, slots=True)
+class ActiveLanguageView:
+    tag: str
+    pack_version: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,6 +65,25 @@ class DictionaryEntry:
 class LinguisticReader:
     def __init__(self, engine: Engine) -> None:
         self._sessions = sessionmaker(bind=engine)
+
+    def active_languages(self) -> tuple[ActiveLanguageView, ...]:
+        with self._sessions() as session:
+            rows = session.execute(
+                select(Language.tag, LanguagePackVersion.version)
+                .join(ActiveLanguagePack, ActiveLanguagePack.language_id == Language.id)
+                .join(
+                    LanguagePackVersion,
+                    LanguagePackVersion.id == ActiveLanguagePack.pack_version_id,
+                )
+                .order_by(Language.tag)
+            )
+            return tuple(
+                ActiveLanguageView(tag=tag, pack_version=pack_version) for tag, pack_version in rows
+            )
+
+    def is_active(self, language_tag: str) -> bool:
+        with self._sessions() as session:
+            return session.scalar(_active_pack_query(language_tag)) is not None
 
     def search(
         self,
