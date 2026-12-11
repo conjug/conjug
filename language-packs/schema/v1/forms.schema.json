@@ -1,0 +1,101 @@
+{
+  "$defs": {
+    "FormDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "forms": {
+          "items": {
+            "$ref": "#/$defs/SurfaceForm"
+          },
+          "minItems": 1,
+          "title": "Forms",
+          "type": "array"
+        },
+        "lexeme_id": {
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+          "title": "Lexeme Id",
+          "type": "string"
+        },
+        "slot_id": {
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+          "title": "Slot Id",
+          "type": "string"
+        },
+        "source_ids": {
+          "items": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Source Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "lexeme_id",
+        "slot_id",
+        "forms",
+        "source_ids"
+      ],
+      "title": "FormDefinition",
+      "type": "object"
+    },
+    "SurfaceForm": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        },
+        "variant_ids": {
+          "default": [],
+          "items": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "title": "Variant Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "title": "SurfaceForm",
+      "type": "object"
+    }
+  },
+  "$id": "https://conjug.fr/schemas/language-pack/v1/forms.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "forms": {
+      "items": {
+        "$ref": "#/$defs/FormDefinition"
+      },
+      "minItems": 1,
+      "title": "Forms",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema_version",
+    "forms"
+  ],
+  "title": "FormCatalog",
+  "type": "object"
+}

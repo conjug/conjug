@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "apps/api/**"
+      - "language-packs/**"
       - "compose*.yaml"
       - ".github/workflows/api.yml"
   push:
@@ -11,6 +12,7 @@ on:
       - conjug-chaku
     paths:
       - "apps/api/**"
+      - "language-packs/**"
       - "compose*.yaml"
       - ".github/workflows/api.yml"
 

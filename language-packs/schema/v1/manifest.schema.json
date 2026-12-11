@@ -1,0 +1,198 @@
+{
+  "$defs": {
+    "AnswerPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "case_sensitive": {
+          "title": "Case Sensitive",
+          "type": "boolean"
+        },
+        "diacritics_sensitive": {
+          "title": "Diacritics Sensitive",
+          "type": "boolean"
+        },
+        "unicode_normalization": {
+          "const": "NFC",
+          "title": "Unicode Normalization",
+          "type": "string"
+        },
+        "whitespace": {
+          "enum": [
+            "collapse",
+            "preserve"
+          ],
+          "title": "Whitespace",
+          "type": "string"
+        }
+      },
+      "required": [
+        "unicode_normalization",
+        "case_sensitive",
+        "diacritics_sensitive",
+        "whitespace"
+      ],
+      "title": "AnswerPolicy",
+      "type": "object"
+    },
+    "PackFile": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "maxLength": 255,
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "title": "PackFile",
+      "type": "object"
+    },
+    "PackFiles": {
+      "additionalProperties": false,
+      "properties": {
+        "attribution": {
+          "$ref": "#/$defs/PackFile"
+        },
+        "features": {
+          "$ref": "#/$defs/PackFile"
+        },
+        "forms": {
+          "$ref": "#/$defs/PackFile"
+        },
+        "lexemes": {
+          "$ref": "#/$defs/PackFile"
+        }
+      },
+      "required": [
+        "features",
+        "lexemes",
+        "forms",
+        "attribution"
+      ],
+      "title": "PackFiles",
+      "type": "object"
+    },
+    "SourceDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "license": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "License",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "format": "uri",
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "license"
+      ],
+      "title": "SourceDefinition",
+      "type": "object"
+    }
+  },
+  "$id": "https://conjug.fr/schemas/language-pack/v1/manifest.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "answer_policy": {
+      "$ref": "#/$defs/AnswerPolicy"
+    },
+    "default_locale": {
+      "maxLength": 35,
+      "minLength": 2,
+      "pattern": "^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-(?:[A-Z]{2}|[0-9]{3}))?(?:-[a-z0-9]{5,8}|-[0-9][a-z0-9]{3})*$",
+      "title": "Default Locale",
+      "type": "string"
+    },
+    "feature_standard": {
+      "const": "UD-V2",
+      "title": "Feature Standard",
+      "type": "string"
+    },
+    "files": {
+      "$ref": "#/$defs/PackFiles"
+    },
+    "language": {
+      "maxLength": 35,
+      "minLength": 2,
+      "pattern": "^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-(?:[A-Z]{2}|[0-9]{3}))?(?:-[a-z0-9]{5,8}|-[0-9][a-z0-9]{3})*$",
+      "title": "Language",
+      "type": "string"
+    },
+    "license": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "License",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "sources": {
+      "items": {
+        "$ref": "#/$defs/SourceDefinition"
+      },
+      "minItems": 1,
+      "title": "Sources",
+      "type": "array"
+    },
+    "version": {
+      "maxLength": 100,
+      "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$",
+      "title": "Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "language",
+    "version",
+    "default_locale",
+    "license",
+    "feature_standard",
+    "answer_policy",
+    "sources",
+    "files"
+  ],
+  "title": "PackManifest",
+  "type": "object"
+}

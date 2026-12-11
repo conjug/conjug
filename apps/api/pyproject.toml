@@ -13,6 +13,7 @@ dependencies = [
   "argon2-cffi>=25.1,<26",
   "email-validator>=2.4,<3",
   "gunicorn>=27.0.1,<28",
+  "license-expression>=30.4.4,<31",
   "psycopg[binary]>=3.3.9,<4",
   "pymysql>=1.1.2,<2",
   "pydantic>=2.14.4,<3",
@@ -40,6 +41,10 @@ prepend_sys_path = ["%(here)s/src"]
 python_version = "3.14"
 strict = true
 files = ["src", "tests"]
+
+[[tool.mypy.overrides]]
+module = ["license_expression"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 addopts = "--cov=conjug_api --cov-report=term-missing --cov-fail-under=90"

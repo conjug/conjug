@@ -50,6 +50,7 @@ Le client est disponible sur <http://localhost:5173> et l'API sur
 - [Cadrage produit Ch'aku](docs/product-brief.md)
 - [Architecture Ch'aku](docs/architecture/overview.md)
 - [Compatibilité legacy](docs/legacy-compatibility.md)
+- [Contrat des packs linguistiques](language-packs/README.md)
 
 Signalez les vulnérabilités avec le système privé de GitHub, jamais dans une
 issue publique.

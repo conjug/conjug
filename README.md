@@ -17,6 +17,7 @@ legacy implementation without breaking access to existing accounts and XP.
 | Path | Content |
 | --- | --- |
 | `apps/api/` | Ch'aku API built with APIFlask, Pydantic and SQLAlchemy |
+| `language-packs/` | Versioned, language-neutral linguistic data contract |
 | `frontend/` | Legacy React client, served by nginx |
 | `backend/` | Legacy Flask API on MariaDB, served by gunicorn |
 | `admin/` | Legacy administration panel (private submodule) |
@@ -61,6 +62,7 @@ the public domain to `user-frontend` on port 80.
 - [Ch'aku product brief](docs/product-brief.md)
 - [Ch'aku architecture](docs/architecture/overview.md)
 - [Legacy compatibility baseline](docs/legacy-compatibility.md)
+- [Language pack contract](language-packs/README.md)
 
 Report vulnerabilities through GitHub private vulnerability reporting, not a
 public issue.
