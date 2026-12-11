@@ -1,0 +1,15 @@
+{
+  "name": "conjug",
+  "private": true,
+  "version": "2.0.0-dev",
+  "engines": {
+    "node": ">=24 <27"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "generate:api": "npm run generate --workspace @conjug/api-client",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  }
+}

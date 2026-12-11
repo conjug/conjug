@@ -1,0 +1,51 @@
+name: Web
+
+on:
+  pull_request:
+    paths:
+      - "apps/api/**"
+      - "packages/**"
+      - "package-lock.json"
+      - "package.json"
+      - ".github/workflows/web.yml"
+  push:
+    branches:
+      - conjug-chaku
+    paths:
+      - "apps/api/**"
+      - "packages/**"
+      - "package-lock.json"
+      - "package.json"
+      - ".github/workflows/web.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate the API client
+        run: npm run generate:api
+
+      - name: Check generated files
+        run: git diff --exit-code -- packages/api-client/src/schema.d.ts
+
+      - name: Type-check
+        run: npm run typecheck

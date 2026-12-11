@@ -17,6 +17,7 @@ legacy implementation without breaking access to existing accounts and XP.
 | Path | Content |
 | --- | --- |
 | `apps/api/` | Ch'aku API built with APIFlask, Pydantic and SQLAlchemy |
+| `packages/api-client/` | Generated OpenAPI types and shared fetch client |
 | `language-packs/` | Versioned, language-neutral linguistic data contract |
 | `frontend/` | Legacy React client, served by nginx |
 | `backend/` | Legacy Flask API on MariaDB, served by gunicorn |
@@ -40,6 +41,21 @@ Public linguistic data is available through:
 
 These endpoints expose active packs only and return public cache headers and an
 ETag for conditional requests.
+
+After changing an API contract, update the committed OpenAPI document and its
+generated TypeScript client:
+
+```bash
+cd apps/api
+uv run python -m conjug_api.openapi ../../packages/api-client/openapi.json
+cd ../..
+npm install
+npm run generate:api
+npm run typecheck
+```
+
+See the [`@conjug/api-client` documentation](packages/api-client/README.md) for
+usage and regeneration rules.
 
 Check that the database matches the SQLAlchemy metadata with:
 
