@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  getLexeme,
   listActiveLanguages,
   PublicApiError,
   searchLexemes,
@@ -50,6 +51,30 @@ describe("public API adapter", () => {
         fetch: fetchMock,
       }),
     ).resolves.toEqual([]);
+  });
+
+  it("encodes lexeme detail path parameters", async () => {
+    const fetchMock = vi.fn(async (input: Request) => {
+      expect(input.url).toBe(
+        "https://api.example.test/languages/es/lexemes/o%C3%ADr",
+      );
+      return Response.json({
+        forms: [],
+        group_identifier: null,
+        group_labels: null,
+        identifier: "oír",
+        lemma: "oír",
+        source_ids: [],
+        translations: [],
+      });
+    });
+
+    await expect(
+      getLexeme(new Request("https://conjug.fr/"), "es", "oír", {
+        apiOrigin: "https://api.example.test",
+        fetch: fetchMock,
+      }),
+    ).resolves.toEqual(expect.objectContaining({ identifier: "oír" }));
   });
 
   it("normalizes network failures to service unavailability", async () => {

@@ -32,7 +32,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-  return <Outlet />;
+  return (
+    <div className="page">
+      <header>
+        <a href="/" aria-label="Conjug, accueil">
+          Conjug
+        </a>
+      </header>
+      <main id="main-content">
+        <Outlet />
+      </main>
+    </div>
+  );
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
