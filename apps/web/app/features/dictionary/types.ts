@@ -4,6 +4,8 @@ export type ActiveLanguage =
   ApiComponents["schemas"]["ActiveLanguagesResponse.ActiveLanguageResponse"];
 export type LexemeSummary =
   ApiComponents["schemas"]["LexemeSearchResponse.LexemeSummaryResponse"];
+export type LexemeIndexEntry =
+  ApiComponents["schemas"]["LexemeIndexResponse.LexemeIndexEntryResponse"];
 export type Lexeme = ApiComponents["schemas"]["LexemeResponse"];
 
 export interface DictionarySearchData {

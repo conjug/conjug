@@ -14,6 +14,8 @@ from conjug_api.modules.linguistics.schemas import (
     ActiveLanguageResponse,
     ActiveLanguagesResponse,
     FormResponse,
+    LexemeIndexEntryResponse,
+    LexemeIndexResponse,
     LexemeResponse,
     LexemeSearchQuery,
     LexemeSearchResponse,
@@ -69,6 +71,35 @@ def search_lexemes(language_tag: str, search_query: LexemeSearchQuery) -> Respon
             language=language_tag,
             query=search_query.q,
             results=tuple(_summary_response(result) for result in results),
+        )
+    )
+
+
+@linguistics.get("/<language_tag>/lexeme-index")
+@linguistics.output(LexemeIndexResponse)
+@linguistics.doc(
+    responses={
+        404: "The language has no active pack.",
+        503: "Linguistic data is temporarily unavailable.",
+    }
+)
+def list_lexemes(language_tag: str) -> Response:
+    try:
+        entries = _reader().lexeme_index(language_tag)
+    except SQLAlchemyError:
+        abort(503, "Linguistic data is temporarily unavailable.")
+    if entries is None:
+        abort(404, "Language not found.")
+    return _public_response(
+        LexemeIndexResponse(
+            language=language_tag,
+            lexemes=tuple(
+                LexemeIndexEntryResponse(
+                    identifier=entry.identifier,
+                    lemma=entry.lemma,
+                )
+                for entry in entries
+            ),
         )
     )
 

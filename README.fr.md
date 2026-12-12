@@ -44,11 +44,16 @@ Arrêtez ensuite les services avec `docker compose down`.
 Les données linguistiques publiques sont accessibles avec :
 
 - `GET /languages` pour découvrir les langues actives ;
+- `GET /languages/{language_tag}/lexeme-index` pour l'index actif des lexèmes ;
 - `GET /languages/{language_tag}/lexemes?q=...&locale=...` pour la recherche ;
 - `GET /languages/{language_tag}/lexemes/{identifier}` pour une fiche complète.
 
 Ces endpoints n'exposent que les packs actifs et prennent en charge le cache
 public ainsi que les requêtes conditionnelles par ETag.
+
+Les ressources de découverte pour les moteurs de recherche sont disponibles
+sur `/sitemap.xml` et `/robots.txt`. Le sitemap contient uniquement les pages
+canoniques issues des packs linguistiques actifs.
 
 Après avoir modifié un contrat d'API, mettez à jour le document OpenAPI et le
 client TypeScript généré :
