@@ -1,19 +1,22 @@
 import { languageName } from "./language";
+import { localizedTranslation } from "./localization";
+import { lexemePath } from "./path";
 import type { DictionarySearchData, LexemeSummary } from "./types";
 
-function translationForFrench(lexeme: LexemeSummary): string | undefined {
-  return (
-    lexeme.translations.find((translation) => translation.locale === "fr") ??
-    lexeme.translations[0]
-  )?.value;
-}
-
-function DictionaryResult({ lexeme }: { lexeme: LexemeSummary }) {
-  const translation = translationForFrench(lexeme);
+function DictionaryResult({
+  languageTag,
+  lexeme,
+}: {
+  languageTag: string;
+  lexeme: LexemeSummary;
+}) {
+  const translation = localizedTranslation(lexeme.translations);
 
   return (
     <article>
-      <h3>{lexeme.lemma}</h3>
+      <h3>
+        <a href={lexemePath(languageTag, lexeme.identifier)}>{lexeme.lemma}</a>
+      </h3>
       {translation ? <p>{translation}</p> : null}
     </article>
   );
@@ -90,7 +93,10 @@ export function DictionarySearch({
             <ul className="result-list">
               {results.map((lexeme) => (
                 <li key={lexeme.identifier}>
-                  <DictionaryResult lexeme={lexeme} />
+                  <DictionaryResult
+                    languageTag={selectedLanguage}
+                    lexeme={lexeme}
+                  />
                 </li>
               ))}
             </ul>

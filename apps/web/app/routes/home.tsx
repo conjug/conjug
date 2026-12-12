@@ -71,16 +71,5 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  return (
-    <div className="page">
-      <header>
-        <a href="/" aria-label="Conjug, accueil">
-          Conjug
-        </a>
-      </header>
-      <main id="main-content">
-        <DictionarySearch {...loaderData} />
-      </main>
-    </div>
-  );
+  return <DictionarySearch {...loaderData} />;
 }

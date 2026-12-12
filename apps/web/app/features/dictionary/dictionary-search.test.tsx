@@ -54,6 +54,10 @@ describe("DictionarySearch", () => {
     );
 
     expect(screen.getByRole("heading", { name: "hablar" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "hablar" })).toHaveAttribute(
+      "href",
+      "/conjugaison/es/hablar",
+    );
     expect(screen.getByText("parler")).toBeInTheDocument();
     expect(screen.getByText("1 verbe trouvé")).toBeInTheDocument();
   });
