@@ -39,6 +39,7 @@ def test_inactive_packs_are_not_visible() -> None:
 
     assert reader.search("es", "hab") == ()
     assert reader.get("es", "hablar") is None
+    assert reader.lexeme_index("es") is None
     engine.dispose()
 
 
@@ -79,6 +80,20 @@ def test_dictionary_entry_preserves_slot_and_variant_metadata() -> None:
     assert entry.forms[0].variant_labels == {"regional": {"fr": "Régional"}}
     assert entry.forms[0].source_ids == ("synthetic-source",)
     assert reader.get("es", "unknown") is None
+    engine.dispose()
+
+
+def test_lexeme_index_uses_the_active_pack() -> None:
+    engine = target_engine()
+    importer = LanguagePackImporter(engine)
+    importer.import_pack(language_pack())
+    importer.import_pack(language_pack(version="2.0.0", lemma="comer"))
+    importer.activate("es", "1.0.0")
+    reader = LinguisticReader(engine)
+
+    assert [entry.identifier for entry in reader.lexeme_index("es") or ()] == ["hablar"]
+    importer.activate("es", "2.0.0")
+    assert [entry.identifier for entry in reader.lexeme_index("es") or ()] == ["comer"]
     engine.dispose()
 
 

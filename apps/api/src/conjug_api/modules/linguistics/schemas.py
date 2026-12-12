@@ -44,6 +44,16 @@ class LexemeSearchResponse(ApiModel):
     results: tuple[LexemeSummaryResponse, ...]
 
 
+class LexemeIndexEntryResponse(ApiModel):
+    identifier: str
+    lemma: str
+
+
+class LexemeIndexResponse(ApiModel):
+    language: str
+    lexemes: tuple[LexemeIndexEntryResponse, ...]
+
+
 class FormResponse(ApiModel):
     value: str
     slot_identifier: str

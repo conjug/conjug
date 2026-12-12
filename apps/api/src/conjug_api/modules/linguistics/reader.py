@@ -62,6 +62,12 @@ class DictionaryEntry:
     forms: tuple[FormView, ...]
 
 
+@dataclass(frozen=True, slots=True)
+class LexemeIndexEntry:
+    identifier: str
+    lemma: str
+
+
 class LinguisticReader:
     def __init__(self, engine: Engine) -> None:
         self._sessions = sessionmaker(bind=engine)
@@ -84,6 +90,20 @@ class LinguisticReader:
     def is_active(self, language_tag: str) -> bool:
         with self._sessions() as session:
             return session.scalar(_active_pack_query(language_tag)) is not None
+
+    def lexeme_index(self, language_tag: str) -> tuple[LexemeIndexEntry, ...] | None:
+        with self._sessions() as session:
+            pack_version_id = session.scalar(_active_pack_query(language_tag))
+            if pack_version_id is None:
+                return None
+            rows = session.execute(
+                select(Lexeme.identifier, Lexeme.lemma)
+                .where(Lexeme.pack_version_id == pack_version_id)
+                .order_by(Lexeme.lemma_key, Lexeme.identifier)
+            )
+            return tuple(
+                LexemeIndexEntry(identifier=identifier, lemma=lemma) for identifier, lemma in rows
+            )
 
     def search(
         self,

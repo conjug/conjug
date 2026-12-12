@@ -93,6 +93,21 @@ def test_lexeme_search_returns_localized_summaries(tmp_path: Path) -> None:
     database.dispose()
 
 
+def test_lexeme_index_returns_only_active_pack_entries(tmp_path: Path) -> None:
+    app, database = build_app(tmp_path)
+
+    response = app.test_client().get("/languages/es/lexeme-index")
+
+    assert response.status_code == 200
+    assert json_object(response) == {
+        "language": "es",
+        "lexemes": [{"identifier": "hablar", "lemma": "hablar"}],
+    }
+    assert "ETag" in response.headers
+    assert app.test_client().get("/languages/it/lexeme-index").status_code == 404
+    database.dispose()
+
+
 def test_lexeme_detail_returns_forms_and_features(tmp_path: Path) -> None:
     app, database = build_app(tmp_path)
 
@@ -157,5 +172,6 @@ def test_openapi_describes_public_linguistic_endpoints(tmp_path: Path) -> None:
     assert isinstance(paths, dict)
     assert "/languages" in paths
     assert "/languages/{language_tag}/lexemes" in paths
+    assert "/languages/{language_tag}/lexeme-index" in paths
     assert "/languages/{language_tag}/lexemes/{identifier}" in paths
     database.dispose()

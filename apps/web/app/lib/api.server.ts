@@ -3,6 +3,7 @@ import { createApiClient } from "@conjug/api-client";
 import type {
   ActiveLanguage,
   Lexeme,
+  LexemeIndexEntry,
   LexemeSummary,
 } from "../features/dictionary/types";
 
@@ -93,6 +94,20 @@ export async function searchLexemes(
     }),
   );
   return data.results;
+}
+
+export async function listLexemes(
+  request: Request,
+  languageTag: string,
+  options: ApiOptions = {},
+): Promise<LexemeIndexEntry[]> {
+  const client = serverApiClient(request, options);
+  const data = await requestData(() =>
+    client.GET("/languages/{language_tag}/lexeme-index", {
+      params: { path: { language_tag: languageTag } },
+    }),
+  );
+  return data.lexemes;
 }
 
 export async function getLexeme(

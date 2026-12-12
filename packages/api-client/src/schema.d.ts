@@ -300,6 +300,62 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/languages/{language_tag}/lexeme-index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Lexemes */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    language_tag: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LexemeIndexResponse"];
+                    };
+                };
+                /** @description The language has no active pack. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HTTPError"];
+                    };
+                };
+                /** @description Linguistic data is temporarily unavailable. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HTTPError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/languages/{language_tag}/lexemes": {
         parameters: {
             query?: never;
@@ -445,6 +501,20 @@ export interface components {
         HTTPError: {
             detail?: Record<string, never>;
             message?: string;
+        };
+        /** LexemeIndexResponse */
+        LexemeIndexResponse: {
+            /** Language */
+            language: string;
+            /** Lexemes */
+            lexemes: components["schemas"]["LexemeIndexResponse.LexemeIndexEntryResponse"][];
+        };
+        /** LexemeIndexEntryResponse */
+        "LexemeIndexResponse.LexemeIndexEntryResponse": {
+            /** Identifier */
+            identifier: string;
+            /** Lemma */
+            lemma: string;
         };
         /** LexemeResponse */
         LexemeResponse: {

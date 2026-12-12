@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   getLexeme,
   listActiveLanguages,
+  listLexemes,
   PublicApiError,
   searchLexemes,
 } from "./api.server";
@@ -51,6 +52,25 @@ describe("public API adapter", () => {
         fetch: fetchMock,
       }),
     ).resolves.toEqual([]);
+  });
+
+  it("encodes lexeme index path parameters", async () => {
+    const fetchMock = vi.fn(async (input: Request) => {
+      expect(input.url).toBe(
+        "https://api.example.test/languages/pt-BR/lexeme-index",
+      );
+      return Response.json({
+        language: "pt-BR",
+        lexemes: [{ identifier: "ouvir", lemma: "ouvir" }],
+      });
+    });
+
+    await expect(
+      listLexemes(new Request("https://conjug.fr/"), "pt-BR", {
+        apiOrigin: "https://api.example.test",
+        fetch: fetchMock,
+      }),
+    ).resolves.toEqual([{ identifier: "ouvir", lemma: "ouvir" }]);
   });
 
   it("encodes lexeme detail path parameters", async () => {

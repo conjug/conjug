@@ -48,6 +48,47 @@
         },
         "type": "object"
       },
+      "LexemeIndexResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "lexemes": {
+            "items": {
+              "$ref": "#/components/schemas/LexemeIndexResponse.LexemeIndexEntryResponse"
+            },
+            "title": "Lexemes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "language",
+          "lexemes"
+        ],
+        "title": "LexemeIndexResponse",
+        "type": "object"
+      },
+      "LexemeIndexResponse.LexemeIndexEntryResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "identifier": {
+            "title": "Identifier",
+            "type": "string"
+          },
+          "lemma": {
+            "title": "Lemma",
+            "type": "string"
+          }
+        },
+        "required": [
+          "identifier",
+          "lemma"
+        ],
+        "title": "LexemeIndexEntryResponse",
+        "type": "object"
+      },
       "LexemeResponse": {
         "additionalProperties": false,
         "properties": {
@@ -696,6 +737,56 @@
           }
         },
         "summary": "List Languages",
+        "tags": [
+          "Linguistics"
+        ]
+      }
+    },
+    "/languages/{language_tag}/lexeme-index": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "language_tag",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LexemeIndexResponse"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPError"
+                }
+              }
+            },
+            "description": "The language has no active pack."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPError"
+                }
+              }
+            },
+            "description": "Linguistic data is temporarily unavailable."
+          }
+        },
+        "summary": "List Lexemes",
         "tags": [
           "Linguistics"
         ]
