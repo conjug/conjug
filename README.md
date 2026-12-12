@@ -17,6 +17,7 @@ legacy implementation without breaking access to existing accounts and XP.
 | Path | Content |
 | --- | --- |
 | `apps/api/` | Ch'aku API built with APIFlask, Pydantic and SQLAlchemy |
+| `apps/web/` | Server-rendered React Router public application |
 | `packages/api-client/` | Generated OpenAPI types and shared fetch client |
 | `language-packs/` | Versioned, language-neutral linguistic data contract |
 | `frontend/` | Legacy React client, served by nginx |
@@ -29,9 +30,24 @@ legacy implementation without breaking access to existing accounts and XP.
 docker compose up --build
 ```
 
-The v2 API is served on <http://localhost:5001>. Its liveness and readiness
-endpoints are `/health/live` and `/health/ready`. Schema migrations run before
-the API starts.
+The public application is served on <http://localhost:5173> and the v2 API on
+<http://localhost:5001>. The API's liveness and readiness endpoints are
+`/health/live` and `/health/ready`. Schema migrations run before either
+application starts.
+
+For frontend development with hot module replacement, start only the API and
+its dependencies in Compose, then start React Router from the repository root:
+
+```bash
+docker compose up --build --detach --wait api
+npm ci
+npm run dev:web
+```
+
+The server-side application uses `CONJUG_API_ORIGIN`, which defaults to
+`http://localhost:5001` outside Compose.
+
+Stop the services afterwards with `docker compose down`.
 
 Public linguistic data is available through:
 

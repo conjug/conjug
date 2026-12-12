@@ -25,7 +25,9 @@ instance/
 
 *.log
 node_modules/
+.react-router/
 .vite/
+coverage/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
