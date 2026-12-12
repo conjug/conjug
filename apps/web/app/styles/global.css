@@ -1,0 +1,149 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 20rem;
+  margin: 0;
+}
+
+button,
+input,
+select {
+  min-height: 2.75rem;
+  font: inherit;
+}
+
+button {
+  padding-inline: 1rem;
+}
+
+input,
+select {
+  width: 100%;
+  padding-inline: 0.75rem;
+}
+
+:focus-visible {
+  outline: 0.2rem solid #005fcc;
+  outline-offset: 0.15rem;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  transform: translateY(-200%);
+  padding: 0.5rem;
+  color: Canvas;
+  background: CanvasText;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.page {
+  width: min(48rem, calc(100% - 2rem));
+  margin-inline: auto;
+}
+
+.page > header {
+  border-bottom: 0.0625rem solid GrayText;
+  padding-block: 1rem;
+}
+
+.page > header a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+}
+
+main {
+  padding-block: 2rem 4rem;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+}
+
+.search-form {
+  display: grid;
+  grid-template-columns: 12rem minmax(16rem, 1fr) auto;
+  gap: 1rem;
+  align-items: end;
+  margin-top: 2rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.notice {
+  margin-top: 1rem;
+}
+
+.results {
+  margin-top: 3rem;
+}
+
+.results-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 0.0625rem solid GrayText;
+}
+
+.results-heading > p {
+  white-space: nowrap;
+}
+
+.result-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.result-list > li {
+  border-bottom: 0.0625rem solid GrayText;
+  padding-block: 1rem;
+}
+
+.result-list h3,
+.result-list p {
+  margin-block: 0;
+}
+
+.result-list p {
+  margin-top: 0.25rem;
+}
+
+.error-page {
+  padding-top: 4rem;
+}
+
+.error-page pre {
+  overflow: auto;
+}
+
+@media (max-width: 42rem) {
+  .search-form {
+    grid-template-columns: 1fr;
+  }
+
+  .results-heading {
+    align-items: start;
+    flex-direction: column;
+    gap: 0;
+  }
+}

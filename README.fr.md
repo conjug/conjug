@@ -21,9 +21,25 @@ stockage objet compatible S3, déployés par Docker Compose et Coolify.
 docker compose up --build
 ```
 
-L'API v2 est disponible sur <http://localhost:5001>. Ses endpoints de vie et
-de disponibilité sont `/health/live` et `/health/ready`. Les migrations du
-schéma sont exécutées avant le démarrage de l'API.
+L'application publique est disponible sur <http://localhost:5173> et l'API v2
+sur <http://localhost:5001>. Les endpoints de vie et de disponibilité de l'API
+sont `/health/live` et `/health/ready`. Les migrations du schéma sont exécutées
+avant le démarrage des applications.
+
+Pour développer le frontend avec le rechargement à chaud, démarrez uniquement
+l'API et ses dépendances dans Compose, puis lancez React Router depuis la
+racine du dépôt :
+
+```bash
+docker compose up --build --detach --wait api
+npm ci
+npm run dev:web
+```
+
+L'application côté serveur utilise `CONJUG_API_ORIGIN`, dont la valeur par
+défaut hors de Compose est `http://localhost:5001`.
+
+Arrêtez ensuite les services avec `docker compose down`.
 
 Les données linguistiques publiques sont accessibles avec :
 

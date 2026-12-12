@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "apps/api/**"
+      - "apps/web/**"
+      - ".dockerignore"
       - "packages/**"
       - "package-lock.json"
       - "package.json"
@@ -13,6 +15,8 @@ on:
       - conjug-chaku
     paths:
       - "apps/api/**"
+      - "apps/web/**"
+      - ".dockerignore"
       - "packages/**"
       - "package-lock.json"
       - "package.json"
@@ -47,5 +51,20 @@ jobs:
       - name: Check generated files
         run: git diff --exit-code -- packages/api-client/src/schema.d.ts
 
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
       - name: Type-check
         run: npm run typecheck
+
+      - name: Test
+        run: npm run test
+
+      - name: Build
+        run: npm run build
+
+      - name: Build the container image
+        run: docker build --file apps/web/Dockerfile --tag conjug-web:dev .
